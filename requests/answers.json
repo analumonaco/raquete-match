@@ -1,0 +1,12 @@
+{
+  "answers": {
+    "fase": "intermediario",
+    "prioridade": "conforto",
+    "lesoes": ["cotovelo"],
+    "estilo": ["rede"],
+    "prefs": { "peso": "medio", "esp": 21, "balance": "central" },
+    "toque": "macio",
+    "orcamento": [500, 1500],
+    "ambiente": { "vento": "medio", "bola": "padrao", "areia": "compacta" }
+  }
+}

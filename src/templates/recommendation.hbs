@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Raquete Match — Resultado</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    body { padding: 20px; color: #111; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    h2 { font-size: 18px; margin: 18px 0 8px; }
+    .meta { font-size: 12px; color: #555; margin-bottom: 12px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 12px; margin: 10px 0; }
+    .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .small { font-size: 12px; color: #666; }
+    ul { margin: 6px 0 0 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+    th { background: #fafafa; }
+  </style>
+</head>
+<body>
+  <h1>Raquete Match — Resultado</h1>
+  <div class="meta">
+    Consulta: {{consultationId}} • Gerado em: {{generatedAt}} • Critérios: {{criterios}}
+  </div>
+
+  <h2>Top 3 recomendadas</h2>
+  {{#each top3}}
+    <div class="card">
+      <div class="row">
+        <div><strong>{{inc @index}}. {{rack.marca}} {{rack.modelo}}</strong></div>
+        <div class="small">Score {{score}} • Ajuste {{ajusteTecnico}} • Pop {{pop}}</div>
+      </div>
+      <div class="small">Specs: {{join specsChave " • "}}</div>
+      <ul>
+        {{#each motivos}}<li>{{this}}</li>{{/each}}
+      </ul>
+      {{#if alerta}}<div class="small">⚠️ {{alerta}}</div>{{/if}}
+    </div>
+  {{/each}}
+
+  {{#if alternatives.length}}
+    <h2>Alternativas</h2>
+    <table>
+      <thead><tr><th>Raquete</th><th>Specs</th><th>Score</th></tr></thead>
+      <tbody>
+        {{#each alternatives}}
+          <tr>
+            <td>{{rack.marca}} {{rack.modelo}}</td>
+            <td>{{join specsChave " • "}}</td>
+            <td>{{score}}</td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{/if}}
+</body>
+</html>

@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // usando o schema lógico "rm"
+  schemas  = ["rm"]
+}
+
+/**
+ * ===== Enums =====
+ */
+enum rack_format {
+  redondo
+  gota
+  diamante
+
+  @@schema("rm")
+}
+
+enum balance_t {
+  cabo
+  central
+  cabeca
+
+  @@schema("rm")
+}
+
+enum eva_tipo_t {
+  soft
+  medio
+  hard
+
+  @@schema("rm")
+}
+
+enum textura_t {
+  lisa
+  media
+  agressiva
+
+  @@schema("rm")
+}
+
+enum sweet_spot_t {
+  pequeno
+  medio
+  grande
+
+  @@schema("rm")
+}
+
+enum face_material_t {
+  vidro
+  K3      @map("3K")
+  K12     @map("12K")
+  K18     @map("18K")
+  hibrido
+
+  @@schema("rm")
+}
+
+enum status_consulta_t {
+  created
+  paid
+  answers_submitted
+  confirmed
+  completed
+
+  @@schema("rm")
+}
+
+/**
+ * ===== Models =====
+ */
+model users {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  phone      String?
+  name       String?
+  created_at DateTime @default(now())
+
+  consultations consultations[]
+
+  @@schema("rm")
+}
+
+model rackets {
+  id                String           @id @default(uuid())
+  marca             String
+  modelo            String
+  peso_g_min        Int?
+  peso_g_max        Int?
+  espessura_mm      Int
+  formato           rack_format?
+  balance           balance_t?
+  rigidez           Int?
+  frame_material    String?
+  face              face_material_t?
+  eva               eva_tipo_t?
+  furacao           Json?
+  sweet_spot        sweet_spot_t?
+  textura           textura_t?
+  tecnologias       Json?
+  assinada_por      String?
+  usada_por         String?
+  preco_centavos    BigInt?
+  link_oficial      String?
+  popularidade_base Decimal?
+  pop_signals       Json?
+  pop_total         Decimal?
+  atualizado_em     DateTime         @default(now())
+
+  @@unique([marca, modelo])
+  @@index([espessura_mm])
+  @@schema("rm")
+}
+
+model consultations {
+  id                 String            @id @default(uuid())
+  user_id            String?
+  status             status_consulta_t @default(created)
+  device_fingerprint String?
+  paid_at            DateTime?
+  expires_at         DateTime?
+  render_count       Int               @default(0)
+  created_at         DateTime          @default(now())
+
+  user           users?           @relation(fields: [user_id], references: [id])
+  answer         answers?
+  recommendation recommendations?
+  attempt_logs   attempt_logs[]
+
+  @@index([user_id, created_at])
+  @@schema("rm")
+}
+
+model answers {
+  consultation_id  String    @id
+  payload          Json
+  locked_at        DateTime?
+  mini_quiz_passed Boolean   @default(false)
+  revision_used    Int       @default(0)
+  updated_at       DateTime  @default(now())
+
+  consultation consultations @relation(fields: [consultation_id], references: [id])
+
+  @@schema("rm")
+}
+
+model recommendations {
+  consultation_id String   @id
+  payload         Json
+  score_params    Json?
+  created_at      DateTime @default(now())
+
+  consultation consultations @relation(fields: [consultation_id], references: [id])
+
+  @@schema("rm")
+}
+
+model attempt_logs {
+  id              BigInt   @id @default(autoincrement())
+  consultation_id String
+  actor           String
+  action          String
+  diff_json       Json?
+  allowed         Boolean
+  created_at      DateTime @default(now())
+
+  consultation consultations @relation(fields: [consultation_id], references: [id])
+
+  @@index([consultation_id, created_at])
+  @@schema("rm")
+}
+
+model weights {
+  id         String   @id @default(uuid())
+  name       String   @unique
+  params     Json
+  active     Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  @@schema("rm")
+}
